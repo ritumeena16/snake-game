@@ -1,4 +1,5 @@
 // selectors
+"use strict";
 
 const board = document.querySelector(".board");
 
@@ -16,7 +17,7 @@ const scoreElement = document.querySelector("#score");
 const highScoreElement = document.querySelector("#high-score");
 const timeElement = document.querySelector("#time");
 
-let time = '00 - 00';
+let time = '00-00';
 let score = 0;
 let highScore = localStorage.getItem("highScore")? JSON.parse(localStorage.getItem("highScore")): 0;
 let speed = 300;
@@ -28,7 +29,7 @@ highScoreElement.innerText = highScore;
 const blockWidth = 30;
 const blockHeight = 30;
 
-// to find number of rows and columns
+// to find number of rows and column
 
 const cols = Math.floor(board.clientWidth/blockWidth);
 const rows = Math.floor(board.clientHeight/blockHeight);
@@ -37,7 +38,7 @@ const rows = Math.floor(board.clientHeight/blockHeight);
 
 const blocks = [];
 
-//array of object for snake
+//array of object for snake default position
 
 let snake = [
     {
@@ -46,28 +47,35 @@ let snake = [
     },
 ]
 
+//food position
 
-let food = 
-    {
-        x:Math.floor(Math.random()*rows),
-        y:Math.floor(Math.random()*cols)   
+let food;
+
+function updateFoodPosition(){
+    let onSnake;
+    do{
+    food = {
+         x:Math.floor(Math.random()*rows),
+         y:Math.floor(Math.random()*cols)
     }
+    onSnake = snake.some((seg)=> seg.x === food.x && seg.y === food.y);
+    }while(onSnake);
+}
 
+updateFoodPosition();
 
 let isIntervalId = null;
 
 let timerId = null;
 
-
 let direction = 'down';
-
 
 for(let row=0; row<rows; row++){
     for(let col = 0; col<cols; col++){
     const block = document.createElement("div");
     block.classList.add("block");
     board.appendChild(block);
-    blocks[`${row}-${col}`] = block; //coordinates for each rows and columns
+    blocks[`${row}-${col}`] = block; 
 }
 }
 
@@ -117,6 +125,14 @@ function render(){
         return;
     }
 
+    if(snake.some((seg)=> seg.x === head.x && seg.y === head.y)){
+        clearInterval(isIntervalId);//clear
+        clearInterval(timerId);
+        modal.style.display = "flex";//modal
+        startGame.style.display = "none";//none
+        gameOver.style.display = "flex";//flex
+        return;
+    }
     //food consume logic
 
     if(head.x === food.x && head.y === food.y){
@@ -125,10 +141,7 @@ function render(){
 
      //recalculation
 
-     food = {
-        x:Math.floor(Math.random()*rows),
-        y:Math.floor(Math.random()*cols)
-     };
+     updateFoodPosition();
 
      blocks[`${food.x}-${food.y}`].classList.add("food");//new coorfdinates
 
@@ -139,7 +152,9 @@ function render(){
      scoreElement.innerText = score;
 
      if(score>highScore){
-        localStorage.setItem("highScore", JSON.stringify(score));
+        highScore = score;
+        localStorage.setItem("highScore", JSON.stringify(highScore));
+        highScoreElement.innerText = highScore;
      }
 
        if(speed>80){
@@ -148,10 +163,15 @@ function render(){
         isIntervalId = setInterval(render, speed);
        }
     }
+
+    else {
+        
     snake.unshift(head);//add at beginning
 
     snake.pop();//remove from end
-
+        
+    }
+    
     snake.forEach((element) => {
     blocks[`${element.x}-${element.y}`].classList.add("fill");
     });
@@ -182,9 +202,9 @@ isIntervalId = setInterval(()=>{
     sec += 1;
    }
 
-   time = `${min}-${sec}`;
+   time = `${String(min).padStart(2,'0')}-${String(sec).padStart(2,'0')}`;
 
-   timeElement.innerText = time;
+timeElement.innerText = time;
 
 },1000);
 
@@ -201,14 +221,13 @@ function restartGame(){
         blocks[`${segment.x}-${segment.y}`].classList.remove("fill");
     });
 
-        if(score>highScore){
-            localStorage.setItem("highScore", JSON.stringify(score));
-        }
-
     score = 0;
-    time = `00 - 00`;
+    time = `00-00`;
     speed = 300;
     direction = 'down';
+
+    clearInterval(isIntervalId);//clear
+    clearInterval(timerId);
     
     scoreElement.innerText = score;
     highScoreElement.innerText = highScore;
@@ -224,10 +243,7 @@ function restartGame(){
         },
     ]
 
-    food = {
-        x:Math.floor(Math.random()*rows),
-        y:Math.floor(Math.random()*cols)
-    };
+   updateFoodPosition();
 
     //set interval
 
@@ -236,7 +252,7 @@ function restartGame(){
     },speed); 
 
 
-    timerId = setInterval(()=>{
+   timerId = setInterval(()=>{
 
    let [min, sec] = time.split("-").map(Number);
 
@@ -248,7 +264,7 @@ function restartGame(){
     sec += 1;
    }
 
-   time = `${min}-${sec}`;
+   time = `${String(min).padStart(2,'0')}-${String(sec).padStart(2,'0')}`;
 
    timeElement.innerText = time;
 
@@ -261,16 +277,16 @@ function restartGame(){
 addEventListener("keydown", (e)=>{
 
     console.log(e.key);
-    if(e.key === "ArrowLeft"){
+    if(e.key === "ArrowLeft" && direction!=='right'){
     direction = 'left';
     }
-    else if(e.key === "ArrowRight"){
+    else if(e.key === "ArrowRight" && direction!=='left'){
     direction = 'right';
     }
-    else if(e.key === "ArrowDown"){
+    else if(e.key === "ArrowDown" && direction!=='up'){
     direction = 'down'
     }
-    else if(e.key === "ArrowUp"){
+    else if(e.key === "ArrowUp" && direction!=='down'){
     direction = 'up';
     }
 
@@ -283,7 +299,6 @@ let touchStartY = 0;
 board.addEventListener("touchstart", (e)=>{
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
-    // console.log(e.changedTouches[0]);
 },
 {
  passive:true
