@@ -1,5 +1,6 @@
-// selectors
 "use strict";
+
+// selectors
 
 const board = document.querySelector(".board");
 
@@ -87,14 +88,12 @@ function render(){
 
    let head = null;
 
-    //add classList for food first time
-
     blocks[`${food.x}-${food.y}`].classList.add("food");
 
     //check the snake direction
 
     if(direction === 'left'){
-     head = {x:snake[0].x, y:snake[0].y-1};
+        head = {x:snake[0].x, y:snake[0].y-1};
     }
 
     else if(direction === 'right'){
@@ -133,6 +132,7 @@ function render(){
         gameOver.style.display = "flex";//flex
         return;
     }
+    
     //food consume logic
 
     if(head.x === food.x && head.y === food.y){
@@ -214,7 +214,8 @@ restartBtn.addEventListener("click", restartGame);
 
 function restartGame(){
 
-    //before recalculation of new state first we have to lcear previous state
+    //before recalculation of new state first we have to clear previous state
+    
     blocks[`${food.x}-${food.y}`].classList.remove("food");
 
     snake.forEach((segment)=>{
@@ -276,7 +277,6 @@ function restartGame(){
 
 addEventListener("keydown", (e)=>{
 
-    console.log(e.key);
     if(e.key === "ArrowLeft" && direction!=='right'){
     direction = 'left';
     }
@@ -311,12 +311,6 @@ board.addEventListener("touchend", (e)=>{
 
     let diffX = touchEndX - touchStartX;
     let diffY = touchEndY - touchStartY;
-
-    // Screen par har cheez Top-Left corner se count hoti hai
-    //left km 
-    //right zyada
-    //top km
-    //down zyada
 
     if(Math.abs(diffX)<30 && Math.abs(diffY)<30) return;
 
