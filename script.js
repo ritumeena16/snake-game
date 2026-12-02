@@ -273,6 +273,8 @@
 
     modal.style.display = "none";
 
+    unlockMobileAudio();
+        
     startGameLoop();
 
     });
@@ -338,6 +340,25 @@
 
     });
     }
+    
+    function unlockMobileAudio(){
+
+    eatFoodSound.volume = 0;
+    gameOverSound.volume = 0;
+
+    eatFoodSound.play().then(()=>{
+        eatFoodSound.pause();//pause the sound
+        eatFoodSound.currentTime = 0;//rewind the sound to start
+        eatFoodSound = 1; //reset the sound
+    });
+
+    gameOverSound.play().then(()=>{
+    gameOverSound.pause();//pause the sound
+    gameOverSound.currentTime = 0;//rewind the sound to start
+    gameOverSound = 1; //reset the sound
+    });
+
+   }
 
     let touchStartX = 0;
     let touchStartY = 0;
