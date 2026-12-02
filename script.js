@@ -1,22 +1,24 @@
     "use strict";
 
     // selectors
-
     const board = document.querySelector(".board");
 
     const startBtn = document.querySelector(".btn-start");
-
     const restartBtn = document.querySelector(".btn-restart");
 
     const modal = document.querySelector(".modal");
 
     const startGame = document.querySelector(".start-game");
-
     const gameOver = document.querySelector(".game-over");
 
     const scoreElement = document.querySelector("#score");
     const highScoreElement = document.querySelector("#high-score");
     const timeElement = document.querySelector("#time");
+
+    const muteBtn = document.querySelector("#mute-btn");
+    const muteIcon = muteBtn.querySelector("i");
+    const pauseBtn = document.querySelector("#pause-btn");
+    const pauseIcon = pauseBtn.querySelector("i");
 
     //load the sound files
      const eatFoodSound = new Audio("./eat.mp3");
@@ -32,12 +34,10 @@
     highScoreElement.innerText = highScore;
 
     // block-dimensions - grid calculation
-
     const blockWidth = 30;
     const blockHeight = 30;
 
     // to find number of rows and columns
-
     const cols = Math.floor(board.clientWidth/blockWidth);
     const rows = Math.floor(board.clientHeight/blockHeight);
 
@@ -50,25 +50,27 @@
     ]
 
     //initially 
-
     let isIntervalId = null;
 
     let timerId = null;
+
+    let isMuted = false;
+
+    let isPaused = false;
 
     //default direction
 
     let direction = 'down';
 
     //makes blank array to contains the coordinates of each block
-
     const blocks = [];
 
     let food;
 
     function updateFoodPosition(){
         let onSnake;
-        //infinite untill the any sanke part overlap over the food
-        do{            
+        do{
+             //array of object for snake
             food = {
                 x:Math.floor(Math.random()*rows),
                 y:Math.floor(Math.random()*cols)
@@ -77,12 +79,53 @@
         }while(onSnake);
     }
 
+    function setupMuteBtn(){
+    muteBtn.addEventListener("click", function(){
+        isMuted = !isMuted;
+        if(isMuted){
+        muteIcon.classList.replace("ri-volume-up-line", "ri-volume-mute-line");
+        }
+        else{
+            muteIcon.classList.replace("ri-volume-mute-line", "ri-volume-up-line");
+        }
+
+        muteBtn.blur();
+    });
+    }
+
+    function setupPauseBtn(){
+     pauseBtn.addEventListener("click", function(){
+ 
+        if(modal.style.display !== "none") return;
+
+        isPaused = !isPaused;
+        if(isPaused){
+            clearInterval(isIntervalId);
+            clearInterval(timerId);
+            pauseIcon.classList.replace("ri-pause-circle-line", "ri-play-circle-line");
+        }
+        else{
+            startGameLoop();
+            pauseIcon.classList.replace("ri-play-circle-line", "ri-pause-circle-line");
+        }
+
+        pauseBtn.blur();
+     });
+    }
+
+    function resetPauseState(){
+        isPaused = false;
+        pauseIcon.classList.replace("ri-play-circle-line", "ri-pause-circle-line");
+    }
+
     function PlayGameOverSound(){
+        if(isMuted) return;
         gameOverSound.currentTime = 0;
         gameOverSound.play();
      }
 
      function PlayEatFoodSound(){
+        if(isMuted) return;
         eatFoodSound.currentTime = 0;
         eatFoodSound.play();
      }
@@ -109,20 +152,45 @@
             PlayGameOverSound();
         }
 
-    //frame per second 
+    function startGameLoop(){
 
+    isIntervalId = setInterval(()=>{
+        
+        render();
+
+    },speed);
+
+    //destructuring
+    timerId = setInterval(()=>{
+
+    let [min, sec] = time.split("-").map(Number);
+
+    if(sec===59){
+        min+=1;
+        sec = 0;
+    } 
+    else{
+        sec += 1;
+    }
+
+    time = `${String(min).padStart(2,'0')}-${String(sec).padStart(2,'0')}`;
+
+    timeElement.innerText = time;
+
+    },1000);
+
+    }
+
+    //frame per second 
     function render(){
     
     //make one variable
-
     let head = null;
 
         //add classList for food first time
-
         blocks[`${food.x}-${food.y}`].classList.add("food");
 
         //check the snake direction
-
         if(direction === 'left'){
         head = {x:snake[0].x, y:snake[0].y-1};
         }
@@ -144,8 +212,6 @@
         blocks[`${element.x}-${element.y}`].classList.remove("fill");
         });
 
-        //it checks if sankes head touched the boundary number of rows and columns becomes equal to the head x and y then clear the interval game is over now
-
         if(head.x<0 || head.x>=rows || head.y<0 || head.y>=cols){
             handleGameOver();
             return;
@@ -157,7 +223,6 @@
         }
 
         //food consume logic
-
         if(head.x === food.x && head.y === food.y){
 
         blocks[`${food.x}-${food.y}`].classList.remove("food");//dissapear
@@ -180,8 +245,7 @@
             highScoreElement.innerText = highScore;
         }
 
-        //speed ka logic
-
+        //speed logic
         if(speed>80){
             speed-=15;
             clearInterval(isIntervalId);
@@ -192,9 +256,9 @@
 
         else
         {
-        snake.unshift(head);//add at beginning
+        snake.unshift(head);
 
-        snake.pop();//remove from end
+        snake.pop();
        }
 
         snake.forEach((element) => {
@@ -203,44 +267,22 @@
 
     }
 
+    function setStartAndRestartBtns(){
+
     startBtn.addEventListener("click", function(){
 
     modal.style.display = "none";
-        
-    isIntervalId = setInterval(()=>{
-        
-        render();
 
-    },speed);
-
-    //destructuring
-
-    timerId = setInterval(()=>{
-
-    let [min, sec] = time.split("-").map(Number);
-
-    if(sec===59){
-        min+=1;
-        sec = 0;
-    } 
-    else{
-        sec += 1;
-    }
-
-    time = `${String(min).padStart(2,'0')}-${String(sec).padStart(2,'0')}`;
-
-    timeElement.innerText = time;
-
-    },1000);
+    startGameLoop();
 
     });
 
     restartBtn.addEventListener("click", restartGame);
+    }
 
     function restartGame(){
 
         //before recalculation of new state first we have to clear previous state
-
         blocks[`${food.x}-${food.y}`].classList.remove("food");
 
         snake.forEach((segment)=>{
@@ -261,8 +303,9 @@
 
         modal.style.display = "none";
 
-        //recalculation
+        resetPauseState();
 
+        //recalculation
         snake = [
             {
                 x:1,y:2
@@ -271,35 +314,14 @@
 
         updateFoodPosition();
 
-        //set interval
-
-        isIntervalId = setInterval(()=>{
-            render();
-        },speed); 
-
-        timerId = setInterval(()=>{
-
-        let [min, sec] = time.split("-").map(Number);
-
-       if(sec===59){
-        min+=1;
-        sec = 0;
-       } 
-       else{
-        sec += 1;
-       }
-
-       time = `${String(min).padStart(2,'0')}-${String(sec).padStart(2,'0')}`;
-
-       timeElement.innerText = time;
-
-    },1000);
-
-
+        startGameLoop();
     }
 
     function pressKey(){
+
          addEventListener("keydown", (e)=>{
+
+        if(isPaused) return;
 
         if(e.key === "ArrowLeft" && direction!=="right"){
         direction = 'left';
@@ -332,6 +354,8 @@
     );
 
     board.addEventListener("touchend", (e)=>{
+        if(isPaused) return;
+
         let touchEndX = e.changedTouches[0].screenX;
         let touchEndY = e.changedTouches[0].screenY;
 
@@ -368,6 +392,9 @@
     function init(){
         appendBlocks();
         updateFoodPosition();
+        setStartAndRestartBtns();
+        setupMuteBtn();
+        setupPauseBtn();
         pressKey();
         setTouchControls();
     }
