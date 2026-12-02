@@ -163,6 +163,32 @@ body,
     overscroll-behavior: none;
 }
 
+.right-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px; 
+}
+
+.icon-btn{
+    background: rgba(255, 255, 255, 0.08);
+    border:1px solid rgba(255, 255, 255, 0.18);
+    color: var(--text-primery-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2 ease;
+}
+
+.icon-btn:hover{
+ background: rgba(255, 255, 255, 0.18);
+ transform: scale(1.08);
+}
+
 @media (max-width: 600px){
 section{
     padding: var(--padding-md);
@@ -173,5 +199,11 @@ section{
 .modal h1{
     font-size: 1.5rem;
     text-align: center;
+}
+.icon-btn{
+    font-size: 1.1rem;    
+}
+.right-controls{
+    gap: 8px;
 }
 }
