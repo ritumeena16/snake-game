@@ -1,11 +1,13 @@
-const CACHE_NAME = "snake-game-v2";
+const CACHE_NAME = "snake-game-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
   "./icon.png",
-  "./manifest.json"
+  "./manifest.json",
+    "./eat.mp3",
+  "./game-over.mp3",  
 ];
 
 // 1. Install Event: Files ko phone ki memory (cache) mein save karna
