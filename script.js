@@ -349,14 +349,14 @@
     eatFoodSound.play().then(()=>{
         eatFoodSound.pause();//pause the sound
         eatFoodSound.currentTime = 0;//rewind the sound to start
-        eatFoodSound = 1; //reset the sound
-    });
+        eatFoodSound.volume = 1; //reset the sound
+    }).catch(()=>{});
 
     gameOverSound.play().then(()=>{
     gameOverSound.pause();//pause the sound
     gameOverSound.currentTime = 0;//rewind the sound to start
-    gameOverSound = 1; //reset the sound
-    });
+    gameOverSound.volume = 1; //reset the sound
+    }).catch(()=>{});
 
    }
 
