@@ -193,15 +193,20 @@ body,
 section{
     padding: var(--padding-md);
 }
+.infos{
+    padding: var(--padding-xs) var(--padding-sm);
+}
 .infos h3{
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 .modal h1{
     font-size: 1.5rem;
     text-align: center;
 }
 .icon-btn{
-    font-size: 1.1rem;    
+    font-size: 1rem;    
+    width:28px;
+    height:28px;
 }
 .right-controls{
     gap: 8px;
