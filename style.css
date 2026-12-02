@@ -212,3 +212,22 @@ section{
     gap: 8px;
 }
 }
+
+@media (max-width: 420px) {
+    section {
+        padding: var(--padding-sm); 
+    }
+    .infos h3 {
+        font-size: 0.75rem;
+        white-space: nowrap; 
+    }
+    .icon-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 0.9rem;
+    }
+    .right-controls {
+        gap: 4px;
+    }
+}
+
