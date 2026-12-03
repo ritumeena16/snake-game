@@ -79,7 +79,7 @@
         }while(onSnake);
     }
 
-    function setupMuteBtn(){
+   function setupMuteBtn(){
     muteBtn.addEventListener("click", function(){
         isMuted = !isMuted;
         if(isMuted){
@@ -283,62 +283,57 @@
     }
 
     function restartGame(){
+    //before recakculation of new state we have toclear old state
+    blocks[`${food.x}-${food.y}`].classList.remove("food");
 
-        //before recalculation of new state first we have to clear previous state
-        blocks[`${food.x}-${food.y}`].classList.remove("food");
+    snake.forEach((segment)=>{
+        blocks[`${segment.x}-${segment.y}`].classList.remove("fill");
+    });
 
-        snake.forEach((segment)=>{
-            blocks[`${segment.x}-${segment.y}`].classList.remove("fill");
-        });
+    time = '00-00';
+    score = 0;
+    speed = 300;
+    direction = 'down';
 
-        clearInterval(isIntervalId);
-        clearInterval(timerId);
+    scoreElement.innerText = score;
+    highScoreElement.innerText = highScore;
+    timeElement.innerText = time;
 
-        score = 0;
-        time = `00-00`;
-        speed = 300;
-        direction = 'down';
+    clearInterval(timerId);
+    clearInterval(isIntervalId);
 
-        scoreElement.innerText = score;
-        highScoreElement.innerText = highScore;
-        timeElement.innerText = time;
+    resetPauseState();
 
-        modal.style.display = "none";
+    modal.style.display = "none";
 
-        resetPauseState();
+    //recalculation
+    snake = [
+        {
+            x:1,y:2
+        },
+    ]
 
-        //recalculation
-        snake = [
-            {
-                x:1,y:2
-            },
-        ]
+    updateFoodPosition();
+    startGameLoop();
 
-        updateFoodPosition();
-
-        startGameLoop();
     }
 
     function pressKey(){
-
-         addEventListener("keydown", (e)=>{
-
-        if(isPaused) return;
-
-        if(e.key === "ArrowLeft" && direction!=="right"){
-        direction = 'left';
-        }
-        else if(e.key === "ArrowRight" && direction!=="left"){
-        direction = 'right';
-        }
-        else if(e.key === "ArrowDown" && direction!=="up"){
-        direction = 'down'
-        }
-        else if(e.key === "ArrowUp" && direction!=="down"){
-        direction = 'up';
-        }
-
-    });
+     
+       addEventListener("keydown", function(e){
+            if(e.key === "ArrowLeft" && direction!=="right"){
+                direction="left";
+            }
+            else if(e.key === "ArrowRight" && direction!=="left"){
+                direction="right";
+            }
+            else if(e.key === "ArrowDown" && direction!=="up"){
+                direction="down";
+            }
+            else if(e.key === "ArrowUp" && direction!=="down"){
+                direction="up";
+            }
+        })
     }
     
     function unlockMobileAudio(){
@@ -364,50 +359,49 @@
     let touchStartY = 0;
 
     function setTouchControls(){
-    
-    board.addEventListener("touchstart", (e)=>{
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-    },
+        
+        board.addEventListener("touchstart", function(e){
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        },
     {
-    passive:true
-    }
-    );
+        passive:true
+    });
 
-    board.addEventListener("touchend", (e)=>{
+    board.addEventListener("touchend", function(e){
+
         if(isPaused) return;
 
         let touchEndX = e.changedTouches[0].screenX;
         let touchEndY = e.changedTouches[0].screenY;
 
-        let diffX = touchEndX - touchStartX;
-        let diffY = touchEndY - touchStartY;
-        
-        if(Math.abs(diffX)<30 && Math.abs(diffY)<30) return;
+       let diffX = touchEndX - touchStartX;
+       let diffY = touchEndY - touchStartY;
 
-        if(Math.abs(diffX)> Math.abs(diffY)){
-            if(diffX>0 && direction!=='left'){
-                direction = 'right';
-            }
-            else if(diffX<0 && direction!=='right'){
-                direction = 'left';
-            }
-        }
+      if(Math.abs(diffX)<30 && Math.abs(diffY)<30) return;
 
-        else{
-            if(diffY>0 && direction!=='up'){
-                direction = 'down';
-            }
-            else if(diffY<0 && direction!=='down'){
-                direction = 'up';
-            }
+      if(Math.abs(diffX)>Math.abs(diffY)){
+       if(diffX>0 && direction!=="left"){
+        direction = "right";
+       }
+       else if(diffX<0 && direction !=="right"){
+        direction = "left";
+       }
+      }
+
+      else{
+        if(diffY>0 && direction!=="up"){
+            direction = "down";
         }
+        else if(diffY<0 && direction !== "down"){
+            direction = "up";
+        }
+      }
+
     },
-    {
-        passive:true
-    }
-    )
-
+{
+    passive:true
+});
     }
 
     function init(){
