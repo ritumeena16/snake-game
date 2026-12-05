@@ -1,6 +1,6 @@
 {
-  "name": "Snake Arcade Game",
-  "short_name": "Snake",
+  "name": "Swanke — Snake Arcade Game",
+  "short_name": "Swanke",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#080707",
