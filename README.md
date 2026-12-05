@@ -1,6 +1,6 @@
-# 🐍 Snake Arcade Game (PWA)
+# 🐍 Swanke — Snake Arcade Game (PWA)
 
-A responsive, mobile-friendly Snake Arcade Game built using **HTML5, CSS3, and Vanilla JavaScript**. Designed as a **Progressive Web App (PWA)**, it supports both desktop keyboard controls and mobile touch swipe gestures, complete with sound effects and game controls, and can be installed directly onto your phone's home screen for offline gameplay.
+**Swanke** is a responsive, mobile-friendly Snake Arcade Game built using **HTML5, CSS3, and Vanilla JavaScript**. Designed as a **Progressive Web App (PWA)**, it supports both desktop keyboard controls and mobile touch swipe gestures, complete with sound effects and game controls, and can be installed directly onto your phone's home screen for offline gameplay.
 
 ---
 
